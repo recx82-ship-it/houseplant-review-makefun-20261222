@@ -41,7 +41,13 @@ function assertReviewFits(body: string): void {
   if (lines.length !== 1) {
     throw new Error(`Review must be exactly one line, got ${lines.length}.`);
   }
-  if (body.includes("\t") || body !== body.trimEnd() + "\n") {
+  // Reject tabs, carriage returns and other control characters, and
+  // any leading/trailing stray whitespace: the gate reads the file
+  // as-is, so what is checked here must be exactly what is written.
+  if (
+    /[\t\r\u0000-\u0008\u000b-\u001f\u007f]/.test(body) ||
+    body !== body.trim() + "\n"
+  ) {
     throw new Error("Review must be plain text with no tabs or stray whitespace.");
   }
 }
