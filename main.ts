@@ -41,6 +41,9 @@ function assertReviewFits(body: string): void {
   if (lines.length !== 1) {
     throw new Error(`Review must be exactly one line, got ${lines.length}.`);
   }
+  if (body.includes("\t") || body !== body.trimEnd() + "\n") {
+    throw new Error("Review must be plain text with no tabs or stray whitespace.");
+  }
 }
 
 assertReviewFits(fileBody);
