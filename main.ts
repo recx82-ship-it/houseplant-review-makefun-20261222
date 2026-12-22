@@ -1,22 +1,53 @@
-// Your Houseplant Writes Your Performance Review.
-// Flat appraisal vocabulary turned on the owner: strong at acquiring
-// plants, weak at watering them, and somehow the plant is the one
-// flagged when the leaves yellow.
+// Your Houseplant Writes Your Performance Review
+//
+// The conceit here is a tenancy, not an appraisal form. The plant is
+// the long-suffering tenant: it pays its rent in oxygen, asks for
+// nothing but the sunny corner, and never once queues for the
+// bathroom. So its annual review of the owner reads like a landlord
+// reference — generous on the accommodation, damning on the
+// maintenance schedule, and quietly alarmed that the landlord keeps
+// moving dying succulents in and calling the overcrowding a
+// "community".
+//
+// The joke is built from three beats, kept separate below so the
+// rhythm is easy to see: the perks of the flat, the watering
+// complaint, and the succulent punchline. Joined, they have to land
+// as a single line inside the gate, trailing newline included.
+
 import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const line =
-  "Exceeds expectations at acquiring plants; needs improvement at watering the ones he has — twice this quarter, once by accident — yet somehow I'm the one flagged for yellowing.";
+const perks = "Landlord review: sunny corner, rent paid in oxygen, no bathroom queue";
+const complaint = "but watering is a surprise inspection";
+const punchline = "and he keeps adopting dying succulents as 'community'.";
 
-const LIMIT = 200;
-// The gate counts the trailing newline, so measure the file we write.
-if (line.length + 1 > LIMIT) {
-  throw new Error(`Review is ${line.length + 1} characters with its newline; the limit is ${LIMIT}.`);
+const review = `${perks} — ${complaint} ${punchline}`;
+
+// Gate: the output file must hold 1–200 characters of UTF-8 text.
+// The trailing newline is part of the file, so it counts too.
+const GATE_MAX = 200;
+const fileBody = `${review}\n`;
+
+function assertReviewFits(body: string): void {
+  if (body.trim().length === 0) {
+    throw new Error("Review is blank; the gate needs real text.");
+  }
+  if ([...body].length > GATE_MAX) {
+    throw new Error(
+      `Review runs to ${[...body].length} characters including its newline; gate allows ${GATE_MAX}.`,
+    );
+  }
+  const lines = body.replace(/\n$/, "").split("\n");
+  if (lines.length !== 1) {
+    throw new Error(`Review must be exactly one line, got ${lines.length}.`);
+  }
 }
-if (line.includes("\n")) {
-  throw new Error("Review must stay on exactly one line.");
-}
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(`${outDir}/entry.txt`, `${line}\n`, "utf8");
-console.log(line);
+assertReviewFits(fileBody);
+
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outputDir, { recursive: true });
+writeFileSync(join(outputDir, "entry.txt"), fileBody, "utf8");
+
+console.log(review);
+console.log(`(${[...fileBody].length} characters including newline, gate ${GATE_MAX})`);
